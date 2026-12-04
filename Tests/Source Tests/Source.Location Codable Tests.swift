@@ -29,7 +29,7 @@ extension `Source.Location Codable Tests` {
             #expect(object["filePath"] == nil)
             let decoded = try JSONDecoder().decode(Source.Location.self, from: data)
             #expect(decoded == location)
-            #expect(decoded.filePath == nil)
+            #expect(decoded.file.path == nil)
         }
 
         @Test(arguments: [

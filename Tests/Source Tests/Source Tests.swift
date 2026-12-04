@@ -53,8 +53,8 @@ extension `Source.File Tests` {
                 filePath: "/path/to/main.swift"
             )
             #expect(file.id == Source.File.ID(0))
-            #expect(file.fileID == "MyModule/main.swift")
-            #expect(file.filePath == "/path/to/main.swift")
+            #expect(file.name.id == "MyModule/main.swift")
+            #expect(file.name.path == "/path/to/main.swift")
         }
 
         @Test
@@ -122,8 +122,8 @@ extension `Source.Location Tests` {
                     column: Text.Line.Column(_unchecked: Cardinal(5))
                 )
             )
-            #expect(location.fileID == "MyModule/File.swift")
-            #expect(location.filePath == "/path/File.swift")
+            #expect(location.file.id == "MyModule/File.swift")
+            #expect(location.file.path == "/path/File.swift")
             #expect(location.position.line == 10)
         }
 
@@ -136,7 +136,7 @@ extension `Source.Location Tests` {
             )
             #expect(location.line == 10)
             #expect(location.column == 5)
-            #expect(location.filePath == nil)
+            #expect(location.file.path == nil)
         }
 
         @Test
@@ -257,19 +257,19 @@ extension `Source.Range Tests` {
         }
 
         @Test
-        func `textRange`() {
+        func `text`() {
             let range = Source.Range(file: Source.File.ID(0), start: 10, end: 20)
-            let tr = range.textRange
+            let tr = range.text
             #expect(tr.start == 10)
             #expect(tr.end == 20)
         }
 
         @Test
-        func `startPosition and endPosition`() {
+        func `positions`() {
             let range = Source.Range(file: Source.File.ID(3), start: 10, end: 20)
-            #expect(range.startPosition.file == Source.File.ID(3))
-            #expect(range.startPosition.offset == 10)
-            #expect(range.endPosition.offset == 20)
+            #expect(range.positions.start.file == Source.File.ID(3))
+            #expect(range.positions.start.offset == 10)
+            #expect(range.positions.end.offset == 20)
         }
     }
 }
@@ -282,7 +282,7 @@ extension `Source.Manager Tests` {
         @Test
         func `empty manager`() {
             let manager = Source.Manager()
-            #expect(manager.fileCount() == 0)
+            #expect(manager.count == 0)
         }
 
         @Test
@@ -294,9 +294,9 @@ extension `Source.Manager Tests` {
                 filePath: "main.swift",
                 content: content
             )
-            #expect(manager.fileCount() == 1)
-            #expect(manager.file(for: id).fileID == "TestModule/main.swift")
-            #expect(manager.file(for: id).filePath == "main.swift")
+            #expect(manager.count == 1)
+            #expect(manager.file(for: id).name.id == "TestModule/main.swift")
+            #expect(manager.file(for: id).name.path == "main.swift")
             #expect(manager.content(for: id) == content)
         }
 
@@ -308,7 +308,7 @@ extension `Source.Manager Tests` {
             let id2 = manager.register(fileID: "M/c.swift", filePath: "c.swift", content: [])
             #expect(id0 < id1)
             #expect(id1 < id2)
-            #expect(manager.fileCount() == 3)
+            #expect(manager.count == 3)
         }
 
         @Test
@@ -326,7 +326,7 @@ extension `Source.Manager Tests` {
             let loc1 = manager.location(for: pos1)
             #expect(loc1.line == 1)
             #expect(loc1.column == 1)
-            #expect(loc1.fileID == "TestModule/test.swift")
+            #expect(loc1.file.id == "TestModule/test.swift")
 
             let pos2 = Source.Position(file: id, offset: 17)
             let loc2 = manager.location(for: pos2)
@@ -349,10 +349,10 @@ extension `Source.Manager Tests` {
                 content: content
             )
 
-            let map1 = manager.lineMap(for: id)
+            let map1 = manager.lines(for: id)
             #expect(map1.lineCount == 3)
 
-            let map2 = manager.lineMap(for: id)
+            let map2 = manager.lines(for: id)
             #expect(map2.lineCount == 3)
         }
 
@@ -370,8 +370,8 @@ extension `Source.Manager Tests` {
                 content: [Byte](utf8: "only one line")
             )
 
-            let map0 = manager.lineMap(for: id0)
-            let map1 = manager.lineMap(for: id1)
+            let map0 = manager.lines(for: id0)
+            let map1 = manager.lines(for: id1)
             #expect(map0.lineCount == 2)
             #expect(map1.lineCount == 1)
         }

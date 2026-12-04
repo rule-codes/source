@@ -45,11 +45,11 @@
         @inlinable
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(fileID, forKey: .fileID)
-            try container.encodeIfPresent(filePath, forKey: .filePath)
+            try container.encode(file.id, forKey: .fileID)
+            try container.encodeIfPresent(file.path, forKey: .filePath)
             try container.encode(position.line.underlying, forKey: .line)
 
-            try container.encode(position.column.underlying.rawValue, forKey: .column)
+            try container.encode(Int(bitPattern: position.column), forKey: .column)
         }
     }
 #endif

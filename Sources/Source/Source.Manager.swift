@@ -44,6 +44,13 @@ extension Source.Manager {
 
 extension Source.Manager {
 
+    /// The number of files registered.
+    @inlinable
+    public var count: Cardinal {
+        Cardinal(UInt(files.count))
+    }
+
+    @available(*, deprecated, message: "rewrite: count")
     @inlinable
     public borrowing func fileCount() -> Int {
         files.count
@@ -62,8 +69,9 @@ extension Source.Manager {
 
 extension Source.Manager {
 
+    /// The line map of a file, built on the first call for that file and kept.
     @inlinable
-    public mutating func lineMap(for id: Source.File.ID) -> Text.Line.Map {
+    public mutating func lines(for id: Source.File.ID) -> Text.Line.Map {
         if let existing = maps[id.underlying] {
             return existing
         }
@@ -72,16 +80,22 @@ extension Source.Manager {
         return map
     }
 
+    @available(*, deprecated, renamed: "lines(for:)")
+    @inlinable
+    public mutating func lineMap(for id: Source.File.ID) -> Text.Line.Map {
+        lines(for: id)
+    }
+
     @inlinable
     public mutating func location(
         for position: Source.Position
     ) -> Source.Location {
         let file = file(for: position.file)
-        let map = lineMap(for: position.file)
+        let map = lines(for: position.file)
         let textLocation = map.location(for: position.offset)
         return Source.Location(
-            fileID: file.fileID,
-            filePath: file.filePath,
+            fileID: file.name.id,
+            filePath: file.name.path,
             position: textLocation
         )
     }
