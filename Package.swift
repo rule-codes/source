@@ -20,10 +20,6 @@ let package = Package(
             name: "Source Standard Library Integration",
             targets: ["Source Standard Library Integration"]
         ),
-        .library(
-            name: "Source Apple Foundation Integration",
-            targets: ["Source Apple Foundation Integration"]
-        ),
     ],
     dependencies: [
         .package(
@@ -47,13 +43,6 @@ let package = Package(
         .target(
             name: "Source Standard Library Integration",
             dependencies: [.target(name: "Source"), .product(name: "Text", package: "text")]
-        ),
-        .target(
-            name: "Source Apple Foundation Integration",
-            dependencies: [
-                .target(name: "Source"),
-                .target(name: "Source Standard Library Integration"),
-            ]
         ),
         .testTarget(
             name: "Source Tests",
