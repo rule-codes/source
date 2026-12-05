@@ -350,10 +350,10 @@ extension `Source.Manager Tests` {
             )
 
             let map1 = manager.lineMap(for: id)
-            #expect(map1.lineCount == 3)
+            #expect(map1.count == 3)
 
             let map2 = manager.lineMap(for: id)
-            #expect(map2.lineCount == 3)
+            #expect(map2.count == 3)
         }
 
         @Test
@@ -372,8 +372,8 @@ extension `Source.Manager Tests` {
 
             let map0 = manager.lineMap(for: id0)
             let map1 = manager.lineMap(for: id1)
-            #expect(map0.lineCount == 2)
-            #expect(map1.lineCount == 1)
+            #expect(map0.count == 2)
+            #expect(map1.count == 1)
         }
     }
 }
