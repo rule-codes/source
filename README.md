@@ -1,6 +1,6 @@
 # source
 
-Use this package when you work across several source files at once (a compiler front end, linter or diagnostic renderer) and need positions that name their file and resolve to human-readable line and column. Start from `Source.Manager`: register each file's bytes, carry cheap `Source.Position` and `Source.Range` values through your pipeline, and resolve them to `Source.Location` only when you report. If you have a single buffer and no file identity, use `Text.Position` and `Text.Line.Map` from swift-text directly.
+Use this package when you work across several source files at once (a compiler front end, linter or diagnostic renderer) and need positions that name their file and resolve to human-readable line and column. Start from `Source.Manager`: register each file's bytes, carry cheap `Source.Position` and `Source.Range` values through your pipeline, and resolve them to `Source.Location` only when you report. If you have a single buffer and no file identity, use `Text.Position` and `Text.Line.Map` from text directly.
 
 ## Laws
 
