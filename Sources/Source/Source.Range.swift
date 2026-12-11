@@ -52,7 +52,6 @@ extension Source.Range {
         start <= position && position < end
     }
 
-    /// The range as a range of text, without its file.
     @inlinable
     public var text: Text.Range {
         do throws(Text.Range.Error) {
@@ -66,7 +65,6 @@ extension Source.Range {
     @inlinable
     public var textRange: Text.Range { text }
 
-    /// The range's start and end as positions in its file.
     @inlinable
     public var positions: (start: Source.Position, end: Source.Position) {
         (Source.Position(file: file, offset: start), Source.Position(file: file, offset: end))

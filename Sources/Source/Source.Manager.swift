@@ -44,7 +44,6 @@ extension Source.Manager {
 
 extension Source.Manager {
 
-    /// The number of files registered.
     @inlinable
     public var count: Cardinal {
         Cardinal(UInt(files.count))
@@ -69,7 +68,6 @@ extension Source.Manager {
 
 extension Source.Manager {
 
-    /// The line map of a file, built on the first call for that file and kept.
     @inlinable
     public mutating func lines(for id: Source.File.ID) -> Text.Line.Map {
         if let existing = maps[id.underlying] {

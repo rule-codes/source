@@ -21,7 +21,6 @@ extension Source {
 
 extension Source.File {
 
-    /// The compiler's two names of the file: its `#fileID` and its `#filePath`.
     @inlinable
     // swift-linter:disable:next raw concept
     // REASON: The compiler's #filePath text, carried verbatim for diagnostics and SwiftSyntax. It may name no file, as a control's or macro's does, so Path, which refuses empty text, isn't its owner.

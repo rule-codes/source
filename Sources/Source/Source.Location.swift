@@ -96,7 +96,6 @@ extension Source.Location {
 
 extension Source.Location {
 
-    /// The compiler's two names of the location's file: its `#fileID`, and its `#filePath` where it was given.
     @inlinable
     // swift-linter:disable:next raw concept
     // REASON: The compiler's #filePath text, carried verbatim for diagnostics and SwiftSyntax. It may name no file, as a control's or macro's does, so Path, which refuses empty text, isn't its owner.
