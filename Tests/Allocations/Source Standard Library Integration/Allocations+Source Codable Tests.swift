@@ -6,7 +6,7 @@
     import Text
 
     extension Allocations {
-        nonisolated(unsafe) static let location = Source.Location(
+        static let location = Source.Location(
             fileID: "a",
             filePath: "/a",
             line: Text.Line.Number(1),
@@ -17,7 +17,9 @@
         func `Source Location encode makes at most one allocation`() {
             // CEILING: A keyed container keeps its concrete container in one object, so the encoder makes it.
             Self.record("Source.Location.encode(to:)", expected: 1) {
-                Benchmark.consume(try? Self.location.encode(to: Allocations.Encoder()))
+                do {
+                    try Self.location.encode(to: Allocations.Encoder())
+                } catch {}
             }
         }
 
@@ -25,7 +27,9 @@
         func `Source Location decode makes at most one allocation`() {
             // CEILING: A keyed container keeps its concrete container in one object, so the decoder makes it.
             Self.record("Source.Location.init(from:)", expected: 1) {
-                Benchmark.consume(try? Source.Location(from: Allocations.Decoder()))
+                do {
+                    Benchmark.consume(try Source.Location(from: Allocations.Decoder()))
+                } catch {}
             }
         }
     }

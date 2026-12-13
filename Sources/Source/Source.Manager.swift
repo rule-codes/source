@@ -49,12 +49,6 @@ extension Source.Manager {
         Cardinal(UInt(files.count))
     }
 
-    @available(*, deprecated, message: "rewrite: count")
-    @inlinable
-    public borrowing func fileCount() -> Int {
-        files.count
-    }
-
     @inlinable
     public borrowing func file(for id: Source.File.ID) -> Source.File {
         files[id.underlying]
@@ -76,12 +70,6 @@ extension Source.Manager {
         let map = Text.Line.Map(scanning: contents[id.underlying])
         maps[id.underlying] = map
         return map
-    }
-
-    @available(*, deprecated, renamed: "lines(for:)")
-    @inlinable
-    public mutating func lineMap(for id: Source.File.ID) -> Text.Line.Map {
-        lines(for: id)
     }
 
     @inlinable

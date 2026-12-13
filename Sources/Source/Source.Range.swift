@@ -61,22 +61,10 @@ extension Source.Range {
         }
     }
 
-    @available(*, deprecated, renamed: "text")
-    @inlinable
-    public var textRange: Text.Range { text }
-
     @inlinable
     public var positions: (start: Source.Position, end: Source.Position) {
         (Source.Position(file: file, offset: start), Source.Position(file: file, offset: end))
     }
-
-    @available(*, deprecated, renamed: "positions.start")
-    @inlinable
-    public var startPosition: Source.Position { positions.start }
-
-    @available(*, deprecated, renamed: "positions.end")
-    @inlinable
-    public var endPosition: Source.Position { positions.end }
 }
 
 extension Source.Range: CustomStringConvertible {

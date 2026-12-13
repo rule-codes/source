@@ -27,14 +27,4 @@ extension Source.File {
     public var name: (id: Swift::String, path: Swift::String) {
         (identifier, path)
     }
-
-    @available(*, deprecated, renamed: "name.id")
-    @inlinable
-    public var fileID: Swift::String { identifier }
-
-    @available(*, deprecated, renamed: "name.path")
-    @inlinable
-    // swift-linter:disable:next raw concept
-    // REASON: The compiler's #filePath text, carried verbatim for diagnostics and SwiftSyntax. It may name no file, as a control's or macro's does, so Path, which refuses empty text, isn't its owner.
-    public var filePath: Swift::String { path }
 }

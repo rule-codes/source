@@ -43,75 +43,12 @@ extension Source {
 
 extension Source.Location {
 
-    @available(*, deprecated, message: "rewrite: Location.init(fileID: $0, filePath: $1, line: Text.Line.Number(UInt($2)), column: Text.Line.Column(_unchecked: Cardinal(UInt($3))))")
-    @_disfavoredOverload
-    @inlinable
-    public init<Line: BinaryInteger, Column: BinaryInteger>(
-        fileID: Swift::String,
-        // swift-linter:disable:next raw concept
-        // REASON: The compiler's #filePath text, carried verbatim for diagnostics and SwiftSyntax. It may name no file, as a control's or macro's does, so Path, which refuses empty text, isn't its owner.
-        filePath: Swift::String?,
-        line: Line,
-        column: Column
-    ) {
-        self.init(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
-    }
-
-    @available(*, deprecated, message: "rewrite: Location.init(fileID: $0, line: Text.Line.Number(UInt($1)), column: Text.Line.Column(_unchecked: Cardinal(UInt($2))))")
-    @_disfavoredOverload
-    @inlinable
-    public init<Line: BinaryInteger, Column: BinaryInteger>(
-        fileID: Swift::String,
-        line: Line,
-        column: Column
-    ) {
-        self.init(fileID: fileID, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
-    }
-
-    @available(*, deprecated, message: "rewrite: Location.init(fileID: $0, filePath: $1, line: $2, column: Text.Line.Column(_unchecked: Cardinal(UInt($3))))")
-    @_disfavoredOverload
-    @inlinable
-    public init<Column: BinaryInteger>(
-        fileID: Swift::String,
-        // swift-linter:disable:next raw concept
-        // REASON: The compiler's #filePath text, carried verbatim for diagnostics and SwiftSyntax. It may name no file, as a control's or macro's does, so Path, which refuses empty text, isn't its owner.
-        filePath: Swift::String?,
-        line: Text.Line.Number,
-        column: Column
-    ) {
-        self.init(fileID: fileID, filePath: filePath, line: line, column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
-    }
-
-    @available(*, deprecated, message: "rewrite: Location.init(fileID: $0, line: $1, column: Text.Line.Column(_unchecked: Cardinal(UInt($2))))")
-    @_disfavoredOverload
-    @inlinable
-    public init<Column: BinaryInteger>(
-        fileID: Swift::String,
-        line: Text.Line.Number,
-        column: Column
-    ) {
-        self.init(fileID: fileID, line: line, column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
-    }
-}
-
-extension Source.Location {
-
     @inlinable
     // swift-linter:disable:next raw concept
     // REASON: The compiler's #filePath text, carried verbatim for diagnostics and SwiftSyntax. It may name no file, as a control's or macro's does, so Path, which refuses empty text, isn't its owner.
     public var file: (id: Swift::String, path: Swift::String?) {
         (identifier, path)
     }
-
-    @available(*, deprecated, renamed: "file.id")
-    @inlinable
-    public var fileID: Swift::String { identifier }
-
-    @available(*, deprecated, renamed: "file.path")
-    @inlinable
-    // swift-linter:disable:next raw concept
-    // REASON: The compiler's #filePath text, carried verbatim for diagnostics and SwiftSyntax. It may name no file, as a control's or macro's does, so Path, which refuses empty text, isn't its owner.
-    public var filePath: Swift::String? { path }
 
     @inlinable
     public var line: Text.Line.Number {

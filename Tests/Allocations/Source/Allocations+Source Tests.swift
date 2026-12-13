@@ -6,22 +6,23 @@
     import Text
 
     extension Allocations {
+        // SAFETY: set up once here; the tests only read it, one at a time, inside the allocation recorder.
         nonisolated(unsafe) static var manager = Source.Manager()
 
-        nonisolated(unsafe) static let file: Source.File.ID = Self.manager.register(fileID: "a", filePath: "/a", content: [])
+        static let file: Source.File.ID = Self.manager.register(fileID: "a", filePath: "/a", content: [])
 
-        nonisolated(unsafe) static let other: Source.File.ID = Self.manager.register(fileID: "b", filePath: "/b", content: [])
+        static let other: Source.File.ID = Self.manager.register(fileID: "b", filePath: "/b", content: [])
 
-        nonisolated(unsafe) static let content: [Byte] = "a\nb".utf8.map(Byte.init(bitPattern:))
+        static let content: [Byte] = "a\nb".utf8.map(Byte.init(bitPattern:))
 
-        nonisolated(unsafe) static let location = Source.Location(
+        static let location = Source.Location(
             fileID: "a",
             filePath: "/a",
             line: Text.Line.Number(1),
             column: Text.Line.Column(_unchecked: Cardinal.one)
         )
 
-        nonisolated(unsafe) static let range = Source.Range(file: Self.file, start: Text.Position(Ordinal(1)), end: Text.Position(Ordinal(2)))
+        static let range = Source.Range(file: Self.file, start: Text.Position(Ordinal(1)), end: Text.Position(Ordinal(2)))
 
         @Test
         func `Source File ID less than makes no allocation`() {
