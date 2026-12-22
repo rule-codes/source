@@ -1,4 +1,5 @@
 public import Byte
+public import Path
 public import Text
 
 extension Source {
@@ -28,7 +29,7 @@ extension Source.Manager {
     @discardableResult
     public mutating func register(
         fileID: Swift::String,
-        filePath: Swift::String,
+        filePath: Path,
         content: [Byte]
     ) -> Source.File.ID {
         let id = Source.File.ID(files.count)

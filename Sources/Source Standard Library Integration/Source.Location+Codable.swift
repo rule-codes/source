@@ -1,4 +1,5 @@
 #if !hasFeature(Embedded)
+    public import Path
     public import Source
     public import Text
 
@@ -15,7 +16,17 @@
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             let fileID = try container.decode(Swift::String.self, forKey: .fileID)
-            let filePath = try container.decodeIfPresent(Swift::String.self, forKey: .filePath)
+            let text = try container.decodeIfPresent(Swift::String.self, forKey: .filePath)
+            let filePath: Path?
+            do throws(Path.Error) {
+                filePath = try text.map { text throws(Path.Error) in try Path(validating: text) }
+            } catch {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .filePath,
+                    in: container,
+                    debugDescription: error.description
+                )
+            }
             let line = try container.decode(UInt.self, forKey: .line)
             guard line > 0 else {
                 throw DecodingError.dataCorruptedError(
@@ -46,7 +57,7 @@
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(file.id, forKey: .fileID)
-            try container.encodeIfPresent(file.path, forKey: .filePath)
+            try container.encodeIfPresent(file.path?.string, forKey: .filePath)
             try container.encode(position.line.underlying, forKey: .line)
 
             try container.encode(Int(bitPattern: position.column), forKey: .column)

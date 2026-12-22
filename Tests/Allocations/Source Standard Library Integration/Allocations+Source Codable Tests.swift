@@ -24,9 +24,9 @@
         }
 
         @Test
-        func `Source Location decode makes at most one allocation`() {
-            // CEILING: A keyed container keeps its concrete container in one object, so the decoder makes it.
-            Self.record("Source.Location.init(from:)", expected: 1) {
+        func `Source Location decode makes at most two allocations`() {
+            // CEILING: A keyed container keeps its concrete container in one object, and the path keeps its text in one buffer.
+            Self.record("Source.Location.init(from:)", expected: 2) {
                 do {
                     Benchmark.consume(try Source.Location(from: Allocations.Decoder()))
                 } catch {}

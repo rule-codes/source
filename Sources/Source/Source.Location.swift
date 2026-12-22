@@ -1,3 +1,4 @@
+public import Path
 public import Text
 
 extension Source {
@@ -7,14 +8,14 @@ extension Source {
         @usableFromInline
         internal let identifier: Swift::String
 
-        @usableFromInline internal let path: Swift::String?
+        @usableFromInline internal let path: Path?
 
         public let position: Text.Location
 
         @inlinable
         public init(
             fileID: Swift::String,
-            filePath: Swift::String? = nil,
+            filePath: Path? = nil,
             position: Text.Location
         ) {
             self.identifier = fileID
@@ -25,7 +26,7 @@ extension Source {
         @inlinable
         public init(
             fileID: Swift::String,
-            filePath: Swift::String? = nil,
+            filePath: Path? = nil,
             line: Text.Line.Number,
             column: Text.Line.Column
         ) {
@@ -39,7 +40,7 @@ extension Source {
 extension Source.Location {
 
     @inlinable
-    public var file: (id: Swift::String, path: Swift::String?) {
+    public var file: (id: Swift::String, path: Path?) {
         (identifier, path)
     }
 
@@ -61,7 +62,7 @@ extension Source.Location: Comparable {
         if lhs.identifier != rhs.identifier { return lhs.identifier < rhs.identifier }
         if lhs.position != rhs.position { return lhs.position < rhs.position }
         switch (lhs.path, rhs.path) {
-        case (let left?, let right?): return left < right
+        case (let left?, let right?): return left.string < right.string
         case (nil, _?): return true
         case (_?, nil), (nil, nil): return false
         }

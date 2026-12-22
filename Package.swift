@@ -27,6 +27,10 @@ let package = Package(
             branch: "main"
         ),
         .package(
+            url: "https://github.com/rule-codes/path",
+            branch: "main"
+        ),
+        .package(
             url: "https://github.com/rule-codes/text",
             branch: "main",
             traits: ["Byte"]
@@ -37,12 +41,13 @@ let package = Package(
             name: "Source",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Path", package: "path"),
                 .product(name: "Text", package: "text"),
             ]
         ),
         .target(
             name: "Source Standard Library Integration",
-            dependencies: [.target(name: "Source"), .product(name: "Text", package: "text")]
+            dependencies: [.target(name: "Source"), .product(name: "Path", package: "path"), .product(name: "Text", package: "text")]
         ),
         .testTarget(
             name: "Source Tests",

@@ -32,6 +32,24 @@ extension `Source.Location Codable Tests` {
             #expect(decoded.file.path == nil)
         }
 
+        @Test
+        func `filePath encodes as its text`() throws {
+            let location = Source.Location(fileID: "M/F.swift", filePath: "F.swift", line: 5, column: 10)
+            let data = try JSONEncoder().encode(location)
+            let object = try #require(try JSONSerialization.jsonObject(with: data) as? [Swift::String: Any])
+            #expect(object["filePath"] as? Swift::String == "F.swift")
+        }
+
+        @Test(arguments: [
+            #"{"fileID":"M/F.swift","filePath":"","line":1,"column":1}"#,
+            #"{"fileID":"M/F.swift","filePath":"a\u0001.swift","line":1,"column":1}"#,
+        ])
+        func `decoding rejects a filePath that is no path`(json: Swift::String) {
+            #expect(throws: DecodingError.self) {
+                try JSONDecoder().decode(Source.Location.self, from: Data(json.utf8))
+            }
+        }
+
         @Test(arguments: [
             #"{"fileID":"M/F.swift","line":0,"column":1}"#,
             #"{"fileID":"M/F.swift","line":1,"column":0}"#,

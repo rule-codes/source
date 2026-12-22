@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Byte
+    import Path
     import Source
     import Testing
     import Text
@@ -12,6 +13,8 @@
         static let file: Source.File.ID = Self.manager.register(fileID: "a", filePath: "/a", content: [])
 
         static let other: Source.File.ID = Self.manager.register(fileID: "b", filePath: "/b", content: [])
+
+        static let path: Path = "/c"
 
         static let content: [Byte] = "a\nb".utf8.map(Byte.init(bitPattern:))
 
@@ -44,7 +47,7 @@
             var manager = Source.Manager()
             for _ in 0..<9 { manager.register(fileID: "z", filePath: "/z", content: []) }
             Self.record("Source.Manager.register(fileID:filePath:content:)", expected: 0) {
-                Benchmark.consume(manager.register(fileID: "c", filePath: "/c", content: Self.content))
+                Benchmark.consume(manager.register(fileID: "c", filePath: Self.path, content: Self.content))
             }
         }
 
@@ -137,7 +140,7 @@
         func `Source Location init with a line and column makes no allocation`() {
             Self.record("Source.Location.init(fileID:filePath:line:column:)", expected: 0) {
                 Benchmark.consume(
-                    Source.Location(fileID: "a", filePath: "/a", line: Text.Line.Number(2), column: Text.Line.Column(_unchecked: Cardinal(3)))
+                    Source.Location(fileID: "a", filePath: Self.path, line: Text.Line.Number(2), column: Text.Line.Column(_unchecked: Cardinal(3)))
                 )
             }
         }
@@ -145,7 +148,7 @@
         @Test
         func `Source Location init with a position makes no allocation`() {
             Self.record("Source.Location.init(fileID:filePath:position:)", expected: 0) {
-                Benchmark.consume(Source.Location(fileID: "a", filePath: "/a", position: Self.location.position))
+                Benchmark.consume(Source.Location(fileID: "a", filePath: Self.path, position: Self.location.position))
             }
         }
 
