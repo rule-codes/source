@@ -84,3 +84,6 @@ extension Source.Manager {
         )
     }
 }
+
+extension Source.Manager: Swift.Equatable {}
+extension Source.Manager: Swift.Hashable {}

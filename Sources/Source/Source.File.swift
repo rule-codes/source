@@ -25,3 +25,5 @@ extension Source.File {
         (identifier, path)
     }
 }
+
+extension Source.File: Swift.Hashable {}

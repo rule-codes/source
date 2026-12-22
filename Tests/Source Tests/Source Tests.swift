@@ -265,6 +265,12 @@ extension `Source.Range Tests` {
         }
 
         @Test
+        func `description`() {
+            let range = Source.Range(file: Source.File.ID(2), start: 10, end: 20)
+            #expect(range.description == "file(2):10..<20")
+        }
+
+        @Test
         func `positions`() {
             let range = Source.Range(file: Source.File.ID(3), start: 10, end: 20)
             #expect(range.positions.start.file == Source.File.ID(3))
