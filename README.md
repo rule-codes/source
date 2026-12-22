@@ -1,12 +1,38 @@
 # source
 
-Use this package when you work across several source files at once (a compiler front end, linter or diagnostic renderer) and need positions that name their file and resolve to human-readable line and column. Start from `Source.Manager`: register each file's bytes, carry cheap `Source.Position` and `Source.Range` values through your pipeline, and resolve them to `Source.Location` only when you report. If you have a single buffer and no file identity, use `Text.Position` and `Text.Line.Map` from text directly.
+Use this package when you work across several source files at once (a compiler front end, linter or diagnostic renderer) and need positions that name their file and resolve to human-readable line and column.
 
-## Laws
+Class: atom.
 
-- `Source.Manager` hands out `Source.File.ID`s in registration order, so earlier files compare lower. Registering the same `fileID` twice yields two distinct files; nothing is deduplicated.
-- A `Source.File.ID` only means something to the `Source.Manager` that issued it.
-- Offsets in `Source.Position` and `Source.Range` are byte offsets into the registered content. Resolved lines and columns are 1-based: offset zero is line 1, column 1.
-- A file's `Text.Line.Map` is built on the first `lines(for:)` or `location(for:)` call for that file, then cached for the manager's lifetime. Registered content is never changed or re-read.
-- `Source.Range` is half-open: it contains `start` and excludes `end`. Its `end` must not precede its `start`, and `count` traps if it does.
-- `Source.Location` orders by `fileID` (string order, not registration order), then line, then column. `filePath` takes no part in ordering, but it does take part in equality.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/source", branch: "main")`
+- `.product(name: "Source", package: "source")`
+- `.product(name: "Source Standard Library Integration", package: "source")`
+
+## Products
+
+- `Source` (library)
+- `Source Standard Library Integration` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Source
+
+- `Source` (enum)
+- `Source.File` (struct)
+- `Source.File.ID` (struct)
+- `Source.Location` (struct)
+- `Source.Manager` (struct)
+- `Source.Position` (struct)
+- `Source.Range` (struct)
