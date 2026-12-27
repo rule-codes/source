@@ -34,5 +34,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Source.File.ID` (struct)
 - `Source.Location` (struct)
 - `Source.Manager` (struct)
+- `Source.Manager.Error` (enum)
 - `Source.Position` (struct)
 - `Source.Range` (struct)

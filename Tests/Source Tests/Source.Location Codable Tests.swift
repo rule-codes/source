@@ -22,6 +22,17 @@ extension `Source.Location Codable Tests` {
         }
 
         @Test
+        func `round trip keeps the largest line and column`() throws {
+            let location = Source.Location(
+                fileID: "M/F.swift",
+                line: Text.Line.Number(UInt.max),
+                column: Text.Line.Column(_unchecked: Cardinal(UInt.max))
+            )
+            let data = try JSONEncoder().encode(location)
+            #expect(try JSONDecoder().decode(Source.Location.self, from: data) == location)
+        }
+
+        @Test
         func `round trip without filePath omits the key`() throws {
             let location = Source.Location(fileID: "M/F.swift", line: 5, column: 10)
             let data = try JSONEncoder().encode(location)

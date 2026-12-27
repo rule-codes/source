@@ -60,7 +60,7 @@
             try container.encodeIfPresent(file.path?.string, forKey: .filePath)
             try container.encode(position.line.underlying, forKey: .line)
 
-            try container.encode(Int(bitPattern: position.column), forKey: .column)
+            try container.encode(UInt(position.column.underlying), forKey: .column)
         }
     }
 #endif

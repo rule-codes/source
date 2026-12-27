@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Source Standard Library Integration/Source.Location+Codable.swift init unseen",
+    "digest": "43f70128461209f8-c2bc97031a0ae642",
+    "claim": "safe",
+    "reason": "decodeIfPresent(_:forKey:) states no precondition: it answers nil for a missing key or a null and throws a DecodingError for any other value, so it takes every input. The call hands over the type String and the constant case CodingKeys.filePath, never a value from outside.",
+    "writer": 10032
+  },
+  {
+    "place": "Sources/Source Standard Library Integration/Source.Location+Codable.swift encode unseen",
+    "digest": "00c583f8d35a3c21-8ac6b09791be068f",
+    "claim": "safe",
+    "reason": "encodeIfPresent(_:forKey:) states no precondition: it writes nothing for nil and throws an EncodingError for a value it cannot write, so it takes every input. The call hands over the text of the stored path, or nil where there is none, and the constant case CodingKeys.filePath.",
+    "writer": 10032
+  }
+]

@@ -220,36 +220,36 @@ extension `Source.Range Tests` {
     @Suite
     struct Test {
         @Test
-        func `init from start and end`() {
-            let range = Source.Range(file: Source.File.ID(0), start: 10, end: 20)
+        func `init from start and end`() throws {
+            let range = try Source.Range(file: Source.File.ID(0), start: 10, end: 20)
             #expect(range.file == Source.File.ID(0))
             #expect(range.start == 10)
             #expect(range.end == 20)
         }
 
         @Test
-        func `init from start and count`() {
-            let range = Source.Range(file: Source.File.ID(0), start: 10, count: 15)
+        func `init from start and count`() throws {
+            let range = try Source.Range(file: Source.File.ID(0), start: 10, count: 15)
             #expect(range.end == 25)
         }
 
         @Test
-        func `count`() {
-            let range = Source.Range(file: Source.File.ID(0), start: 10, end: 25)
+        func `count`() throws {
+            let range = try Source.Range(file: Source.File.ID(0), start: 10, end: 25)
             #expect(range.count == 15)
         }
 
         @Test
-        func `isEmpty`() {
-            let empty = Source.Range(file: Source.File.ID(0), start: 10, end: 10)
-            let nonEmpty = Source.Range(file: Source.File.ID(0), start: 10, end: 11)
+        func `isEmpty`() throws {
+            let empty = try Source.Range(file: Source.File.ID(0), start: 10, end: 10)
+            let nonEmpty = try Source.Range(file: Source.File.ID(0), start: 10, end: 11)
             #expect(empty.isEmpty)
             #expect(!nonEmpty.isEmpty)
         }
 
         @Test
-        func `contains`() {
-            let range = Source.Range(file: Source.File.ID(0), start: 10, end: 20)
+        func `contains`() throws {
+            let range = try Source.Range(file: Source.File.ID(0), start: 10, end: 20)
             #expect(range.contains(10))
             #expect(range.contains(15))
             #expect(!range.contains(20))
@@ -257,25 +257,42 @@ extension `Source.Range Tests` {
         }
 
         @Test
-        func `text`() {
-            let range = Source.Range(file: Source.File.ID(0), start: 10, end: 20)
+        func `text`() throws {
+            let range = try Source.Range(file: Source.File.ID(0), start: 10, end: 20)
             let tr = range.text
             #expect(tr.start == 10)
             #expect(tr.end == 20)
         }
 
         @Test
-        func `description`() {
-            let range = Source.Range(file: Source.File.ID(2), start: 10, end: 20)
+        func `description`() throws {
+            let range = try Source.Range(file: Source.File.ID(2), start: 10, end: 20)
             #expect(range.description == "file(2):10..<20")
         }
 
         @Test
-        func `positions`() {
-            let range = Source.Range(file: Source.File.ID(3), start: 10, end: 20)
+        func `positions`() throws {
+            let range = try Source.Range(file: Source.File.ID(3), start: 10, end: 20)
             #expect(range.positions.start.file == Source.File.ID(3))
             #expect(range.positions.start.offset == 10)
             #expect(range.positions.end.offset == 20)
+        }
+
+        @Test
+        func `an end before the start is refused`() {
+            #expect(throws: Text.Range.Error.reversed) {
+                try Source.Range(file: Source.File.ID(0), start: 20, end: 10)
+            }
+        }
+
+        @Test
+        func `a count that runs past the last position is refused`() throws {
+            let last = Text.Position(Ordinal(UInt.max))
+            #expect(throws: Text.Range.Error.overflow) {
+                try Source.Range(file: Source.File.ID(0), start: last, count: 1)
+            }
+            let widest = try Source.Range(file: Source.File.ID(0), start: 0, end: last)
+            #expect(widest.count == Text.Count(Cardinal(UInt.max)))
         }
     }
 }
@@ -295,23 +312,26 @@ extension `Source.Manager Tests` {
         func `register file`() {
             var manager = Source.Manager()
             let content: [Byte] = [Byte](utf8: "let x = 1")
-            let id = manager.register(
+            let file = manager.register(
                 fileID: "TestModule/main.swift",
                 filePath: "main.swift",
                 content: content
             )
             #expect(manager.count == 1)
-            #expect(manager.file(for: id).name.id == "TestModule/main.swift")
-            #expect(manager.file(for: id).name.path == "main.swift")
-            #expect(manager.content(for: id) == content)
+            #expect(file.name.id == "TestModule/main.swift")
+            #expect(file.name.path == "main.swift")
+            let found = manager.file(for: file.id)
+            let read = manager.content(for: file.id)
+            #expect(found == file)
+            #expect(read == content)
         }
 
         @Test
         func `sequential IDs`() {
             var manager = Source.Manager()
-            let id0 = manager.register(fileID: "M/a.swift", filePath: "a.swift", content: [])
-            let id1 = manager.register(fileID: "M/b.swift", filePath: "b.swift", content: [])
-            let id2 = manager.register(fileID: "M/c.swift", filePath: "c.swift", content: [])
+            let id0 = manager.register(fileID: "M/a.swift", filePath: "a.swift", content: []).id
+            let id1 = manager.register(fileID: "M/b.swift", filePath: "b.swift", content: []).id
+            let id2 = manager.register(fileID: "M/c.swift", filePath: "c.swift", content: []).id
             #expect(id0 < id1)
             #expect(id1 < id2)
             #expect(manager.count == 3)
@@ -326,7 +346,7 @@ extension `Source.Manager Tests` {
                 fileID: "TestModule/test.swift",
                 filePath: "test.swift",
                 content: content
-            )
+            ).id
 
             let pos1 = Source.Position(file: id, offset: .zero)
             let loc1 = try manager.location(for: pos1)
@@ -353,13 +373,13 @@ extension `Source.Manager Tests` {
                 fileID: "M/test.swift",
                 filePath: "test.swift",
                 content: content
-            )
+            ).id
 
             let map1 = manager.lines(for: id)
-            #expect(map1.count == 3)
+            #expect(map1?.count == 3)
 
             let map2 = manager.lines(for: id)
-            #expect(map2.count == 3)
+            #expect(map2?.count == 3)
         }
 
         @Test
@@ -369,17 +389,46 @@ extension `Source.Manager Tests` {
                 fileID: "M/a.swift",
                 filePath: "a.swift",
                 content: [Byte](utf8: "line1\nline2")
-            )
+            ).id
             let id1 = manager.register(
                 fileID: "M/b.swift",
                 filePath: "b.swift",
                 content: [Byte](utf8: "only one line")
-            )
+            ).id
 
             let map0 = manager.lines(for: id0)
             let map1 = manager.lines(for: id1)
-            #expect(map0.count == 2)
-            #expect(map1.count == 1)
+            #expect(map0?.count == 2)
+            #expect(map1?.count == 1)
+        }
+
+        @Test
+        func `a file of another manager is refused`() {
+            var other = Source.Manager()
+            other.register(fileID: "M/a.swift", filePath: "a.swift", content: [])
+            let foreign = other.register(fileID: "M/b.swift", filePath: "b.swift", content: []).id
+
+            var manager = Source.Manager()
+            manager.register(fileID: "M/c.swift", filePath: "c.swift", content: [])
+            let file = manager.file(for: foreign)
+            let content = manager.content(for: foreign)
+            let lines = manager.lines(for: foreign)
+            #expect(file == nil)
+            #expect(content == nil)
+            #expect(lines == nil)
+            #expect(throws: Source.Manager.Error.unregistered(foreign)) {
+                try manager.location(for: Source.Position(file: foreign, offset: 0))
+            }
+        }
+
+        @Test
+        func `a column past the largest number is refused`() {
+            var manager = Source.Manager()
+            let id = manager.register(fileID: "M/a.swift", filePath: "a.swift", content: []).id
+            let last = Source.Position(file: id, offset: Text.Position(Ordinal(UInt.max)))
+            #expect(throws: Source.Manager.Error.column(.overflow)) {
+                try manager.location(for: last)
+            }
         }
     }
 }
