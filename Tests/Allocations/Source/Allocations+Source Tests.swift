@@ -69,7 +69,7 @@
         @Test
         func `Source Manager location makes no allocation`() {
             Self.record("Source.Manager.location(for:)", expected: 0) {
-                Benchmark.consume(Self.manager.location(for: Source.Position(file: Self.file, offset: Text.Position(Ordinal(0)))))
+                do { Benchmark.consume(try Self.manager.location(for: Source.Position(file: Self.file, offset: Text.Position(Ordinal(0))))) } catch {}
             }
         }
 

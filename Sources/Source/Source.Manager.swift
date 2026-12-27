@@ -74,10 +74,10 @@ extension Source.Manager {
     @inlinable
     public mutating func location(
         for position: Source.Position
-    ) -> Source.Location {
+    ) throws(Cardinal.Error) -> Source.Location {
         let file = file(for: position.file)
         let map = lines(for: position.file)
-        let textLocation = map.location(for: position.offset)
+        let textLocation = try map.location(for: position.offset)
         return Source.Location(
             fileID: file.name.id,
             filePath: file.name.path,

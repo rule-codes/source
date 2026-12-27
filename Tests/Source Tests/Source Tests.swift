@@ -318,7 +318,7 @@ extension `Source.Manager Tests` {
         }
 
         @Test
-        func `location resolution`() {
+        func `location resolution`() throws {
             var manager = Source.Manager()
 
             let content: [Byte] = [Byte](utf8: "func foo() {\n    return\n}")
@@ -329,18 +329,18 @@ extension `Source.Manager Tests` {
             )
 
             let pos1 = Source.Position(file: id, offset: .zero)
-            let loc1 = manager.location(for: pos1)
+            let loc1 = try manager.location(for: pos1)
             #expect(loc1.line == 1)
             #expect(loc1.column == 1)
             #expect(loc1.file.id == "TestModule/test.swift")
 
             let pos2 = Source.Position(file: id, offset: 17)
-            let loc2 = manager.location(for: pos2)
+            let loc2 = try manager.location(for: pos2)
             #expect(loc2.line == 2)
             #expect(loc2.column == 5)
 
             let pos3 = Source.Position(file: id, offset: 24)
-            let loc3 = manager.location(for: pos3)
+            let loc3 = try manager.location(for: pos3)
             #expect(loc3.line == 3)
             #expect(loc3.column == 1)
         }
