@@ -1,7 +1,7 @@
 [
   {
     "place": "Sources/Source Standard Library Integration/Source.Location+Codable.swift init unseen",
-    "digest": "43f70128461209f8-c2bc97031a0ae642",
+    "digest": "d35221bca6fdf61b-d2d949af7c7eae74",
     "claim": "safe",
     "reason": "decodeIfPresent(_:forKey:) states no precondition: it answers nil for a missing key or a null and throws a DecodingError for any other value, so it takes every input. The call hands over the type String and the constant case CodingKeys.filePath, never a value from outside.",
     "writer": 10032
