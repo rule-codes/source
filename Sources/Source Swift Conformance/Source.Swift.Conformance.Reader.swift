@@ -68,6 +68,7 @@
                         nested: guards.isEmpty ? nil : guards.joined(separator: " && "),
                         holdsWeakly: Self.holdsWeakly(items),
                         deinitializes: items.contains { $0.is(DeinitializerDeclSyntax.self) },
+                        attributes: Self.names(of: attributes),
                         declared: declared,
                         sendableWritten: sendable,
                         written: sendable ? [written] : []
@@ -291,6 +292,12 @@
 
             static func has(_ modifiers: DeclModifierListSyntax, _ names: [Swift.String]) -> Swift.Bool {
                 modifiers.contains { names.contains($0.name.text) && $0.detail == nil }
+            }
+
+            static func names(of attributes: AttributeListSyntax) -> Swift.Set<Swift.String> {
+                attributes.reduce(into: []) { names, element in
+                    names.insert(Source.Swift.Conformance.key(element.as(AttributeSyntax.self)?.attributeName.trimmedDescription ?? element.trimmedDescription))
+                }
             }
 
             static func hidden(_ attributes: AttributeListSyntax) -> Swift.Bool {

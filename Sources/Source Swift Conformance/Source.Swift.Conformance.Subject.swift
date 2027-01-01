@@ -27,6 +27,8 @@
             public let holdsWeakly: Swift.Bool
             @Default(false)
             public let deinitializes: Swift.Bool
+            @Default([])
+            public let attributes: Swift.Set<Swift.String>
             public var declared: Swift.Set<Swift.String> = []
             public var sendableWritten: Swift.Bool = false
             public var written: [Swift.String] = []
@@ -47,6 +49,10 @@
 
         public var identity: Source.Identity {
             .init([file.description, key, "declared Sendable"], code: written.sorted())
+        }
+
+        var givers: Swift.Set<Swift.String> {
+            attributes.union(declared).subtracting([Source.Swift.Conformance.Name.sendable.spelled])
         }
 
         public func declares(_ conformance: Source.Swift.Conformance.Name) -> Swift.Bool {

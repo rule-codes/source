@@ -88,6 +88,14 @@
             return names + [name] + outer.map { ($0, true) }
         }
 
+        var unsendable: Swift.String? {
+            let openings = ["non-Sendable type '", "non-'Sendable' type '"]
+            let found = openings.lazy.compactMap { opening in message.firstRange(of: opening).map { message[$0.upperBound...] } }.first
+            let refused = message.hasPrefix("type '") && refuses(.sendable) ? message.dropFirst("type '".count) : nil
+            guard let rest = found ?? refused, let end = rest.firstIndex(of: "'") else { return nil }
+            return Source.Swift.Conformance.key(Source.Swift.Conformance.unspecialized(Swift.String(rest[..<end])))
+        }
+
         public var sendableSubject: Swift.String? {
             guard let range = message.firstRange(of: "'Sendable'-conforming ") else { return nil }
             let rest = message[range.upperBound...].drop { $0 != "'" }.dropFirst()
