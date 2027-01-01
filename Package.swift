@@ -144,6 +144,7 @@ let package = Package(
                 .target(name: "Source Swift"),
                 .target(name: "Source Swift Conformance"),
                 .product(name: "Path", package: "path", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["SwiftSyntax"])),
             ]
         ),
         .target(

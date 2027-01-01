@@ -3,6 +3,7 @@
     import Source
     internal import Source_Swift
     import Source_Swift_Conformance
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite struct `Source.Swift.Conformance.Change Tests` {
@@ -47,7 +48,7 @@
             #expect(none.lines.isEmpty)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `no change needs no proof, and the same change twice is refused once`() async throws {
             let none = await Source.Swift.Conformance.settled([Source.Swift.Conformance.Change]()) { _ async -> String? in "never asked" }
             #expect(none.kept.isEmpty)

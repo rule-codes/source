@@ -4,6 +4,7 @@
     import Source_Identity
     internal import Source_Swift
     import Source_Swift_Conformance
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -616,7 +617,7 @@
             #expect(Source.Swift.Conformance.Change.text(Self.written, file: "Sources/Kit/Other.swift", applying: [change]) == Self.written)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a change that does not build is left out with its reason and the others are written`() async throws {
             let failing = try Self.change("Plain", .hashable, removal: false)
             let changes = [
