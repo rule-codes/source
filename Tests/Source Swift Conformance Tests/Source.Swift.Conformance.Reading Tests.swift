@@ -117,6 +117,23 @@
             #expect(reading.generic(question, module: "Kit")?.type == "Kit::A<B, 1>")
         }
 
+        @Test func `a value parameter is asked with the number that the type, or one around it, exists for`() throws {
+            let text = """
+                public final class A<let n: Int, B> {}
+                extension A where n == 2, B: P { public struct C {} }
+                extension A.C { public struct D {} }
+                extension A where -3 == n { public enum E { case f } }
+                public struct G<let n: Int> where n == 4 {}
+                public struct H<let n: Int, let m: Int> where n == m {}
+                """
+            let reading = Self.read(text)
+            let types = ["A<2, Swift.Int>.C", "A<2, Swift.Int>.C.D", "A<-3, Swift.Int>.E", "G<4>", "H<1, 1>"]
+            #expect(Self.types(text) == types.map { "Kit::\($0)" })
+            let questions = reading.resolved.map { reading.generic(.init(subject: $0, conformance: .sendable, type: ""), module: "Kit") }
+            #expect(questions.map { $0?.type } == ["Kit::A<2, B>.C", "Kit::A<2, B>.C.D", "Kit::A<-3, B>.E", nil, nil])
+            #expect(questions.map { $0?.generics?.constraints } == [["B: P"], ["B: P"], [], nil, nil])
+        }
+
         @Test func `a type whose requirements are not known is given numbers, and asked with what every question needs`() throws {
             var reading = Self.read("public struct A<B: Error, C> where B: Equatable, C == Int {}")
             reading.requirements = [:]

@@ -134,9 +134,11 @@
         }
 
         public func expression(of subject: Source.Swift.Conformance.Subject, module: Swift.String) -> Swift.String? {
-            written(subject, module: module) { key, shape in
+            let constraints = constraints(of: subject)
+            return written(subject, module: module) { key, shape in
                 shape.indices.map { index in
-                    shape[index].hasPrefix(Source.Swift.Conformance.value) ? "1" : argument(meeting: required(of: key, at: index, named: shape[index]))
+                    Source.Swift.Conformance.value(of: shape[index], meeting: constraints)
+                        ?? argument(meeting: required(of: key, at: index, named: shape[index]))
                 }
             }
         }
@@ -149,7 +151,8 @@
             let isStandIn = failure.map { $0.contains("be equivalent") || Source.Swift.Conformance.Diagnostic.unmet($0) } == true
             let isBeneath = Source.Swift.Conformance.path(question.subject.name).contains { reached.contains($0.key) }
             var parameters: [Swift.String] = []
-            var constraints: [Swift.String] = []
+            let constraints = constraints(of: question.subject)
+            var values: Swift.Set<Swift.String> = []
             var standard: [Swift.String] = []
             let type = written(question.subject, module: module) { key in
                 guard let given = Source.Swift.Conformance.standardParameters[key] else { return nil }
@@ -163,17 +166,20 @@
                     guard own.isEmpty || isBeneath || isStandIn || !conformers.contains(where: { own.isSubset(of: $0.protocols) }) else { return nil }
                     parameters.append("\(name): " + (met.filter { !$0.isEmpty } + ["Swift.Sendable", "Swift.Hashable"]).joined(separator: " & "))
                 }
-                constraints += self.constraints[key] ?? []
-                return shape.map { $0.hasPrefix(Source.Swift.Conformance.value) ? "1" : $0 }
+                return shape.map { name in
+                    guard let value = Source.Swift.Conformance.value(of: name, meeting: constraints) else { return name }
+                    values.insert(Swift.String(name.dropFirst(Source.Swift.Conformance.value.count)))
+                    return value
+                }
             }
             parameters = standard + parameters
             guard let type, !parameters.isEmpty else { return nil }
-            constraints = (constraints + question.subject.extended).compactMap(Source.Swift.Conformance.unsuppressing)
+            let asked = constraints.filter { values.isDisjoint(with: Source.Swift.Conformance.sides($0)) }
             return .init(
                 subject: question.subject,
                 conformance: question.conformance,
                 type: type,
-                generics: .init(parameters: parameters, constraints: constraints)
+                generics: .init(parameters: parameters, constraints: asked.compactMap(Source.Swift.Conformance.unsuppressing))
             )
         }
 
@@ -186,6 +192,11 @@
                 shapes[module] != nil, Source.Swift.Conformance.path(question.subject.name).first?.key == module
             else { return nil }
             return .init(subject: question.subject, conformance: question.conformance, type: "\(module)::\(question.type)")
+        }
+
+        private func constraints(of subject: Source.Swift.Conformance.Subject) -> [Swift.String] {
+            var seen: Swift.Set<Swift.String> = []
+            return Source.Swift.Conformance.path(subject.name).flatMap { constraints[$0.key] ?? [] }.filter { seen.insert($0).inserted }
         }
 
         private func required(of key: Swift.String, at index: Swift.Int, named name: Swift.String) -> Swift.String {
@@ -334,6 +345,18 @@
         static func unsuppressed(_ required: Swift.String) -> [Swift.String] {
             required.split(separator: "&").map { $0.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
                 .filter { !$0.isEmpty && !$0.hasPrefix("~") }
+        }
+
+        static func sides(_ constraint: Swift.String) -> [Swift.String] {
+            guard let equals = constraint.firstRange(of: "==") else { return [] }
+            return [constraint[..<equals.lowerBound], constraint[equals.upperBound...]].map { $0.filter { !$0.isWhitespace } }
+        }
+
+        static func value(of parameter: Swift.String, meeting constraints: [Swift.String]) -> Swift.String? {
+            guard parameter.hasPrefix(value) else { return nil }
+            let name = Swift.String(parameter.dropFirst(value.count))
+            let equal = constraints.lazy.map(sides).filter { $0.contains(name) }.joined()
+            return equal.first { $0.first?.isNumber == true || $0.hasPrefix("-") } ?? "1"
         }
 
         static func unsuppressing(_ constraint: Swift.String) -> Swift.String? {

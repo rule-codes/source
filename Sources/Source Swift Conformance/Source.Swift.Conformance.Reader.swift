@@ -68,7 +68,6 @@
                         nested: guards.isEmpty ? nil : guards.joined(separator: " && "),
                         holdsWeakly: Self.holdsWeakly(items),
                         deinitializes: items.contains { $0.is(DeinitializerDeclSyntax.self) },
-                        extended: scopes.flatMap(\.requirements),
                         declared: declared,
                         sendableWritten: sendable,
                         written: sendable ? [written] : []
@@ -88,7 +87,7 @@
                     } ?? []
                 reading.shapes[Source.Swift.Conformance.key(full)] = parameters
                 reading.requirements[Source.Swift.Conformance.key(full)] = Self.requirements(generics, where: clause)
-                reading.constraints[Source.Swift.Conformance.key(full)] = Self.constraints(generics, where: clause)
+                reading.constraints[Source.Swift.Conformance.key(full)] = Self.constraints(generics, where: clause) + scopes.flatMap(\.requirements)
                 return parameters
             }
 
