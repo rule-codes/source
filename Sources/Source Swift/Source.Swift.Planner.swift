@@ -1,5 +1,6 @@
 #if SwiftSyntax
     public import Source
+    internal import Standard_Library_Extensions
 
     private struct Planner {
         let declarations: [Source.Swift.Declaration]
@@ -258,7 +259,7 @@
 
         static func normalized(_ type: Swift.String) -> Swift.String {
             guard type.utf8.contains(Swift.UInt8(ascii: "w")) else { return type }
-            return replacing("Swift.", with: "", in: replacing("Swift::", with: "", in: type))
+            return type.replacing("Swift::", with: "").replacing("Swift.", with: "")
         }
 
         static let standardNames: Swift.Set<Swift.String> = [
@@ -1054,7 +1055,7 @@
         }
 
         static func filled(_ type: Swift.String, with element: Swift.String) -> Swift.String {
-            type == "E" ? element : Source.Swift.replacing("<E>", with: "<\(element)>", in: type)
+            type == "E" ? element : type.replacing("<E>", with: "<\(element)>")
         }
 
         static func candidate(spelled type: Swift.String) -> Source.Swift.Standard.Candidate? {
@@ -1655,7 +1656,7 @@
             var once: Swift.Set<Swift.String> = []
             var shared: Swift.Set<Swift.String> = []
             for name in declared {
-                for ending in Swift.Set(Lookup.suffixes(of: name)) where !once.insert(ending).inserted { shared.insert(ending) }
+                for ending in Swift.Set(name.suffixes(after: ".").map(Swift.String.init)) where !once.insert(ending).inserted { shared.insert(ending) }
             }
             return shared
         }
@@ -1938,7 +1939,7 @@
         }
 
         func literal(of full: Swift.String) -> Swift.String? {
-            let others = Lookup.suffixes(of: full).filter { !owners.contains($0) && !known.contains($0) }
+            let others = full.suffixes(after: ".").map(Swift.String.init).filter { !owners.contains($0) && !known.contains($0) }
             let protocols = conformed(by: Swift.Set(others + [full]))
             return Source.Swift.Standard.literal(conforming: protocols)
         }
@@ -2000,10 +2001,10 @@
         }
 
         func told(_ value: Source.Swift.Plan.Value) -> Swift.String {
-            var text = Source.Swift.replacing("try! ", with: "", in: value.expression)
+            var text = value.expression.replacing("try! ", with: "")
             if value.uses.isEmpty { text += ": " + Source.Swift.Declaration.identified(value.type) }
             for use in Swift.Set(value.uses).sorted() {
-                text = Source.Swift.replacing("Self.\(use)", with: self.text(of: use), in: text) { _, after in after.first?.isNumber != true }
+                text = text.replacing("Self.\(use)", with: self.text(of: use)) { _, after in after.first?.isNumber != true }
             }
             text = Source.Swift.unqualified(text)
             return text.utf8.count > 1024 ? Self.digest(text) : text
@@ -2052,7 +2053,7 @@
         static func isBound(_ declaration: Source.Swift.Declaration) -> Swift.Bool {
             declaration.generics.allSatisfy { generic in
                 let named = { (type: Swift.String) in paths(in: type).contains(generic) }
-                let written = declaration.parameters.map { Source.Swift.replacing("throws(\(generic))", with: "throws", in: $0.type) }
+                let written = declaration.parameters.map { $0.type.replacing("throws(\(generic))", with: "throws") }
                 return declaration.parameters.contains { $0.type.contains("throws(\(generic))") }
                     && !written.contains(where: named) && declaration.result.map(named) != true
             }
@@ -2277,20 +2278,10 @@
 
     extension Lookup {
 
-        static func suffixes(of name: Swift.String) -> [Swift.String] {
-            var found: [Swift.String] = []
-            var rest = name[...]
-            while let dot = rest.firstIndex(of: ".") {
-                rest = rest[dot...].dropFirst()
-                found.append(Swift.String(rest))
-            }
-            return found
-        }
-
         static func endings(of names: Swift.Set<Swift.String>) -> [Swift.String: Swift.String?] {
             var found: [Swift.String: Swift.String?] = [:]
             for name in names {
-                for ending in Swift.Set(suffixes(of: name)) { found[ending] = found.keys.contains(ending) ? .some(nil) : name }
+                for ending in Swift.Set(name.suffixes(after: ".").map(Swift.String.init)) { found[ending] = found.keys.contains(ending) ? .some(nil) : name }
             }
             return found
         }

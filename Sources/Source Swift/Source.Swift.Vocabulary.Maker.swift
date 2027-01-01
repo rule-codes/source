@@ -14,6 +14,6 @@
     extension Source.Swift.Vocabulary.Maker {
         public static let type = "$0"
 
-        func making(_ type: Swift.String) -> Swift.String { Source.Swift.replacing(Self.type, with: type, in: expression) }
+        func making(_ type: Swift.String) -> Swift.String { expression.replacing(Self.type, with: type) }
     }
 #endif

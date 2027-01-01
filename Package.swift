@@ -111,6 +111,7 @@ let package = Package(
                 .target(name: "Source"),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "Product Macro", package: "product", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
             ]

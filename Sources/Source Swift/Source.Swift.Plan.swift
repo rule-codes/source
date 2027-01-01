@@ -1,6 +1,7 @@
 #if SwiftSyntax
     internal import Product_Macro
     public import Source
+    internal import Standard_Library_Extensions
 
     extension Source.Swift {
         @Memberwise
@@ -53,7 +54,7 @@
                 guard let message = messages[test], message.hasPrefix("ambiguous use of '"),
                     let name = message.split(separator: "'").dropFirst().first
                 else { return expression }
-                return Source.Swift.replacing(".\(name)", with: ".\(module)::\(name)", in: expression) { _, after in
+                return expression.replacing(".\(name)", with: ".\(module)::\(name)") { _, after in
                     after.first.map { !$0.isLetter && !$0.isNumber && $0 != "_" } ?? true
                 }
             }
