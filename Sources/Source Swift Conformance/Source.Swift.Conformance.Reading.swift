@@ -247,7 +247,7 @@
 
         private func classNamed(_ name: Swift.String) -> Swift.String? {
             if let exact = classes[name] { return exact }
-            return classes.keys.sorted().first { $0.hasSuffix(".\(name)") }.flatMap { classes[$0] }
+            return classes.keys.lazy.filter { $0.hasSuffix(".\(name)") }.min().flatMap { classes[$0] }
         }
 
         public func parameters(of subject: Source.Swift.Conformance.Subject) -> [Swift.String]? {
