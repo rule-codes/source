@@ -810,7 +810,7 @@
             for (base, arguments) in written.flatMap(Planner.applications) {
                 let name = Source.Swift.unqualified(base)
                 let paths = (Planner.prefixes(of: scope) + [[]]).map { ($0 + [name]).joined(separator: ".") }
-                guard let path = paths.map(types.canonical).first(where: { shapes[$0] != nil }), let shape = shapes[path],
+                guard let path = paths.lazy.map(types.canonical).first(where: { shapes[$0] != nil }), let shape = shapes[path],
                     shape.parameters.count == arguments.count
                 else { continue }
                 var given: [Swift.String: Swift.String] = [:]
@@ -1771,7 +1771,7 @@
                 else { return false }
                 let type = Source.Swift.unqualified(parameter.type)
                 let isRequired = declaration.requirements.contains { requirement in
-                    requirement.subject == type && requirement.protocols.map(Source.Swift.unqualified).contains("StringProtocol")
+                    requirement.subject == type && requirement.protocols.contains { Source.Swift.unqualified($0) == "StringProtocol" }
                 }
                 return declaration.generics.allSatisfy { $0 == type && isRequired }
                     && (type == "String" || type == "some StringProtocol" || isRequired)

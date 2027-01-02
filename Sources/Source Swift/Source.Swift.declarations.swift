@@ -255,8 +255,8 @@
             let inherited = inherits.map { $0.inheritedTypes.map { $0.type.trimmedDescription } } ?? []
             var scope = Scope(name: name, open: visible && enclosing, defaultPublic: false, requirements: requirements, isClass: isClass || isActor)
             scope.isActor = isActor
-            scope.isNoncopyable = inherited.contains { $0.filter { $0 != " " }.contains("~Copyable") }
-            scope.isNonescapable = inherited.contains { $0.filter { $0 != " " }.contains("~Escapable") }
+            scope.isNoncopyable = inherited.contains { $0.lazy.filter { $0 != " " }.contains("~Copyable") }
+            scope.isNonescapable = inherited.contains { $0.lazy.filter { $0 != " " }.contains("~Escapable") }
             let outer = owner
             scopes.append(scope)
             if let owner {

@@ -239,8 +239,8 @@
         }
 
         public func classed(_ subject: Source.Swift.Conformance.Subject) -> Swift.Bool {
-            Source.Swift.Conformance.path(subject.name).flatMap { requirements[$0.key] ?? [] }.contains { required in
-                required.split(separator: "&").map { Source.Swift.Conformance.key(Swift.String($0)) }
+            Source.Swift.Conformance.path(subject.name).lazy.flatMap { requirements[$0.key] ?? [] }.contains { required in
+                required.split(separator: "&").lazy.map { Source.Swift.Conformance.key(Swift.String($0)) }
                     .contains { $0 == "AnyObject" || classNamed($0) != nil }
             }
         }
@@ -307,7 +307,7 @@
                 outer = outer.dropLast()
             }
             if let value = known[name] { return (name, value) }
-            return name.contains(".") ? known.filter { $0.key.hasSuffix(".\(name)") }.min { $0.key < $1.key } : nil
+            return name.contains(".") ? known.lazy.filter { $0.key.hasSuffix(".\(name)") }.min { $0.key < $1.key } : nil
         }
     }
     extension Source.Swift.Conformance {

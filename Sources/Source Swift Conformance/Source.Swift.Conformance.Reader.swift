@@ -346,7 +346,7 @@
             }
 
             static func holdsWeakly(_ members: [DeclSyntax]) -> Swift.Bool {
-                members.compactMap { $0.as(VariableDeclSyntax.self)?.modifiers.map(\.name.text) }
+                members.lazy.compactMap { $0.as(VariableDeclSyntax.self)?.modifiers.map(\.name.text) }
                     .contains { !$0.contains("static") && ($0.contains("weak") || $0.contains("unowned")) }
             }
 
