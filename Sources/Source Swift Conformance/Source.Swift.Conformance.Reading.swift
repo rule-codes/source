@@ -76,8 +76,11 @@
 
         public mutating func borrow(_ keys: Swift.Set<Swift.String>, beneath sources: [Self]) {
             let known = sources.reduce(into: Swift.Set<Swift.String>()) { $0.formUnion($1.protocols.union($1.shapes.keys)) }
+            let holding = sources.reduce(into: [Swift.String: [Self]]()) { holding, source in
+                for key in source.shapes.keys { holding[key, default: []].append(source) }
+            }
             for key in keys {
-                let found = sources.filter { $0.shapes[key] != nil }
+                let found = holding[key, default: []]
                 guard let first = found.first, let shape = first.shapes[key], found.allSatisfy({ $0.shapes[key] == shape }) else { continue }
                 borrowed.updateValue(shape, forKey: key)
                 requirements[key] = first.requirements[key]?.map { Self.qualified($0, within: key, among: known) }

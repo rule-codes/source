@@ -565,13 +565,13 @@
                     expression += "Self.\(value)"
 
                 case .parameter(let place, let fallback):
-                    let taken = parameters.enumerated().first { $0.offset == place }?.element
+                    let taken = parameters.element(at: place)
                     let type = forward.receiver == nil ? taken.map { Source.Swift.qualified(rewrite($0.type)) } : nil
                     let typed = fallback.map { fallback in type.map { "(\(fallback) as \($0))" } ?? fallback }
                     expression += [passed[place], typed].compactMap { $0 }.prefix(1).joined()
 
                 case .produced(let place):
-                    let closure = parameters.enumerated().first { $0.offset == place }?.element.closure
+                    let closure = parameters.element(at: place)?.closure
                     guard let made = closure.map({ rewrite($0.result) }), let value = value(of: made, depth: Level().next) else { return nil }
                     uses.append(value)
                     expression += "Self.\(value)"
@@ -655,7 +655,7 @@
                     arguments.append(labeled ? "\(label)&\(variable)" : variable)
                     continue
                 }
-                if constant, Planner.key(of: type).hasSuffix("Ordering"), let written = values.first(where: { $0.name == name })?.expression {
+                if constant, Planner.key(of: type).hasSuffix("Ordering"), let written = value(named: name)?.expression {
                     arguments.append("\(label)\(written)")
                     continue
                 }
@@ -701,8 +701,10 @@
             var parameters = declaration.parameters
             for position in parameters.indices where parameters[position].defaulted {
                 let parameter = parameters[position]
-                guard let label = parameter.label, unsettled.contains(where: { !$0.contains(label) }) else { continue }
+                guard let label = parameter.label else { continue }
+                let rivals = unsettled.count
                 unsettled.removeAll { !$0.contains(label) }
+                guard unsettled.count < rivals else { continue }
                 parameters[position] = .init(label: label, type: parameter.type, defaulted: false, isInout: parameter.isInout)
             }
             return parameters == declaration.parameters ? declaration : declaration.taking(parameters)
@@ -1799,23 +1801,25 @@
                     .flatMap { length in ordered.map { (declaration: $0, length: length) } }
                     .filter { !spent.contains(maker($0.declaration, length: $0.length)) }
             )
-            while let (declaration, length) = untried.popFirst() {
+            var chosen: (declaration: Source.Swift.Declaration, length: Swift.Int?, list: [Swift.String], uses: [Swift.String])?
+            while chosen == nil, let (declaration, length) = untried.popFirst() {
                 guard let (list, uses, _) = attempt(declaration, length: length, of: full, binding: binding, depth: depth) else { continue }
-                if let module = declaration.module { imports.insert(module) }
-                let another = untried.contains { other in
-                    let saved = (values, made)
-                    defer { (values, made) = saved }
-                    return attempt(other.declaration, length: other.length, of: full, binding: binding, depth: depth) != nil
-                }
-                return made(
-                    normalized,
-                    type: written,
-                    expression: "try! \(written)(\(list.joined(separator: ", ")))",
-                    uses: uses,
-                    maker: another ? maker(declaration, length: length) : nil
-                )
+                chosen = (declaration, length, list, uses)
             }
-            return nil
+            guard let (declaration, length, list, uses) = chosen else { return nil }
+            if let module = declaration.module { imports.insert(module) }
+            let another = untried.contains { other in
+                let saved = (values, made)
+                defer { (values, made) = saved }
+                return attempt(other.declaration, length: other.length, of: full, binding: binding, depth: depth) != nil
+            }
+            return made(
+                normalized,
+                type: written,
+                expression: "try! \(written)(\(list.joined(separator: ", ")))",
+                uses: uses,
+                maker: another ? maker(declaration, length: length) : nil
+            )
         }
 
         mutating func attempt(
@@ -1995,7 +1999,7 @@
 
         func text(of name: Swift.String) -> Swift.String {
             if let text = lookup.texts[name] { return text }
-            let text = values.filter { $0.name == name }.map(told).joined()
+            let text = value(named: name).map(told) ?? ""
             lookup.texts[name] = text
             return text
         }
@@ -2015,7 +2019,11 @@
         }
 
         func typeOf(_ name: Swift.String) -> Swift.String {
-            values.filter { $0.name == name }.map(\.type).joined()
+            value(named: name)?.type ?? ""
+        }
+
+        func value(named name: Swift.String) -> Source.Swift.Plan.Value? {
+            Swift.Int(name.dropFirst("value".count)).flatMap { values.element(at: $0 - 1) }
         }
 
         mutating func made(
@@ -2036,6 +2044,10 @@
         }
     }
 
+    extension Source.Swift.Parameter {
+        fileprivate func isThrowing(_ generic: Swift.String) -> Swift.Bool { type.contains("throws(\(generic))") }
+    }
+
     extension Planner {
         static func paths(in type: Swift.String) -> [Swift.String] {
             var paths: [Swift.String] = []
@@ -2054,7 +2066,7 @@
             declaration.generics.allSatisfy { generic in
                 let named = { (type: Swift.String) in paths(in: type).contains(generic) }
                 let written = declaration.parameters.map { $0.type.replacing("throws(\(generic))", with: "throws") }
-                return declaration.parameters.contains { $0.type.contains("throws(\(generic))") }
+                return declaration.parameters.contains { $0.isThrowing(generic) }
                     && !written.contains(where: named) && declaration.result.map(named) != true
             }
         }
